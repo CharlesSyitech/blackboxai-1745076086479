@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stations-service Abobo–Anyama — Carte interactive</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛽</text></svg>">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">⛽</span>
+      <div>
+        <h1>Cartographie des stations-service</h1>
+        <p class="brand-sub">Corridor Abobo – Anyama · District Autonome d'Abidjan · 26 stations recensées (juillet 2026)</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="carte" role="tab" aria-selected="true">🗺️ Carte</button>
+      <button class="tab" data-view="stats" role="tab" aria-selected="false">📊 Statistiques</button>
+      <button class="tab" data-view="repertoire" role="tab" aria-selected="false">📋 Répertoire</button>
+    </nav>
+  </header>
+
+  <!-- ══════════ VUE CARTE ══════════ -->
+  <main id="view-carte" class="view active">
+    <aside class="sidebar">
+      <div class="filters">
+        <input type="search" id="f-search" placeholder="Rechercher une station, un repère…" aria-label="Rechercher">
+        <div class="filter-row">
+          <select id="f-zone" aria-label="Filtrer par zone">
+            <option value="">Toutes zones</option>
+            <option value="Abobo">Abobo</option>
+            <option value="Anyama">Anyama</option>
+          </select>
+          <select id="f-reseau" aria-label="Filtrer par réseau"></select>
+        </div>
+        <div class="filter-row">
+          <label class="chk"><input type="checkbox" id="f-24h"> Ouvertes 24h/24</label>
+          <button id="btn-locate" class="btn btn-ghost" title="Trier les stations par distance depuis ma position">📍 Ma position</button>
+        </div>
+      </div>
+
+      <div class="list-head">
+        <span id="list-count">26 stations</span>
+        <button id="btn-add" class="btn btn-primary">＋ Ajouter une station</button>
+      </div>
+
+      <ul id="station-list" class="station-list" aria-label="Liste des stations"></ul>
+    </aside>
+
+    <section class="map-wrap">
+      <div id="map" role="application" aria-label="Carte des stations-service"></div>
+      <div id="pick-banner" class="pick-banner hidden">
+        🎯 Cliquez sur la carte pour positionner la nouvelle station
+        <button id="pick-cancel" class="btn btn-ghost">Annuler</button>
+      </div>
+      <div class="legend" id="map-legend">
+        <strong>Réseaux</strong>
+        <div id="legend-items"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════ VUE STATISTIQUES ══════════ -->
+  <main id="view-stats" class="view">
+    <div class="stats-grid">
+      <div class="tile"><div class="tile-num" id="st-total">–</div><div class="tile-label">stations-service</div></div>
+      <div class="tile"><div class="tile-num" id="st-zones">2</div><div class="tile-label">zones couvertes<br><span class="tile-sub" id="st-zones-detail"></span></div></div>
+      <div class="tile"><div class="tile-num" id="st-reseaux">–</div><div class="tile-label">réseaux en concurrence</div></div>
+      <div class="tile"><div class="tile-num" id="st-24h">–</div><div class="tile-label">stations ouvertes 24h/24</div></div>
+      <div class="tile"><div class="tile-num" id="st-note">–</div><div class="tile-label">note moyenne /5<br><span class="tile-sub">(stations notées)</span></div></div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="card">
+        <h2>Stations par réseau</h2>
+        <p class="card-sub">Les réseaux mono-station (Corlay, Sara Petroleum, VINKO, Oryx) sont regroupés sous « Indépendants ».</p>
+        <div id="chart-reseau" class="barchart"></div>
+      </div>
+      <div class="card">
+        <h2>Répartition par zone</h2>
+        <p class="card-sub">Abobo : marché mature et dense · Anyama : marché linéaire sur l'axe A1 / Bd Mohamed VI.</p>
+        <div id="chart-zone" class="barchart"></div>
+        <h2 class="mt">Couverture nocturne (24h/24)</h2>
+        <div id="chart-24h" class="barchart"></div>
+      </div>
+      <div class="card">
+        <h2>Stations les plus fréquentées</h2>
+        <p class="card-sub">Nombre d'avis Google — indicateur de fréquentation.</p>
+        <div id="chart-avis" class="barchart"></div>
+      </div>
+      <div class="card insights">
+        <h2>Ce qu'il faut retenir</h2>
+        <ul>
+          <li><strong>31 %</strong> du parc aux couleurs TotalEnergies (8 stations) ; <strong>50 %</strong> du marché entre les deux majors.</li>
+          <li><strong>Saturation des pôles</strong> : 9 stations sur 26 dans deux micro-zones de moins de 500 m (Mairie d'Abobo, centre d'Anyama).</li>
+          <li><strong>Le créneau nocturne à Anyama</strong> : une seule station 24h/24 (Corlay La Poste) pour toute la zone.</li>
+          <li><strong>Segment Route Anyama – Anyama sud</strong> : 2 km sans aucune station entre les deux pôles.</li>
+          <li><strong>Services associés</strong> : un seul point de restauration (Anonkoi Kouté) sur 26 stations.</li>
+        </ul>
+        <p class="src">Source : Google Maps / Places, extraction du 21 juillet 2026 · Présentation « Cartographie du réseau de stations-service ».</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══════════ VUE RÉPERTOIRE ══════════ -->
+  <main id="view-repertoire" class="view">
+    <div class="card table-card">
+      <div class="table-head">
+        <h2>Répertoire des stations</h2>
+        <div>
+          <button id="btn-add-2" class="btn btn-primary">＋ Ajouter une station</button>
+          <button id="btn-export" class="btn btn-ghost" title="Exporter la base (stations ajoutées incluses) au format CSV">⬇ Exporter CSV</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table id="repertoire-table">
+          <thead>
+            <tr>
+              <th data-sort="id">N°</th>
+              <th data-sort="zone">Zone</th>
+              <th data-sort="reseau">Réseau</th>
+              <th data-sort="nom">Station</th>
+              <th data-sort="repere">Localisation / repère</th>
+              <th data-sort="horaires">Horaires</th>
+              <th data-sort="note">Note /5</th>
+              <th data-sort="avis">Avis</th>
+              <th>Téléphone</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══════════ MODALE AJOUT ══════════ -->
+  <div id="modal-add" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title">Ajouter une station</h2>
+        <button id="modal-close" class="btn btn-ghost" aria-label="Fermer">✕</button>
+      </div>
+      <form id="form-add">
+        <div class="form-grid">
+          <label>Nom de la station *<input type="text" name="nom" required placeholder="Ex. : Abobo Baoulé"></label>
+          <label>Réseau *<select name="reseau" id="add-reseau" required></select></label>
+          <label>Zone *<select name="zone" required><option value="Abobo">Abobo</option><option value="Anyama">Anyama</option></select></label>
+          <label>Localisation / repère<input type="text" name="repere" placeholder="Ex. : Carrefour Agbékoi, face pharmacie"></label>
+          <label>Latitude *<input type="number" name="lat" step="any" required min="5.3" max="5.6" placeholder="Ex. : 5.4321"></label>
+          <label>Longitude *<input type="number" name="lng" step="any" required min="-4.2" max="-3.8" placeholder="Ex. : -4.0123"></label>
+          <label>Horaires<input type="text" name="horaires" placeholder="Ex. : 6h00 – 22h00 ou 24h/24"></label>
+          <label>Téléphone<input type="tel" name="tel" placeholder="+225 …"></label>
+        </div>
+        <div class="form-actions-gps">
+          <button type="button" id="btn-pick-map" class="btn btn-ghost">🎯 Choisir sur la carte</button>
+          <button type="button" id="btn-use-gps" class="btn btn-ghost">📡 Utiliser ma position GPS</button>
+        </div>
+        <p class="form-note">Les stations ajoutées sont conservées dans ce navigateur (stockage local) et incluses dans l'export CSV.</p>
+        <div class="form-actions">
+          <button type="button" id="form-cancel" class="btn btn-ghost">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer la station</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
